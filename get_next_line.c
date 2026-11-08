@@ -6,7 +6,7 @@
 /*   By: david <david@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 13:19:01 by davinguy          #+#    #+#             */
-/*   Updated: 2026/11/08 17:20:59 by david            ###   ########.fr       */
+/*   Updated: 2026/11/08 20:58:22 by david            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,77 +61,88 @@ char	*contain_rest(char *buffer)
 	i = 0;
 	while (buffer[i] && buffer[i] != '\n')
 		i++;
-	if (buffer[i + 1] == '\0')
-		return &buffer[i];
+	if(buffer[i] != '\n')
+		return (NULL);
 	rest = malloc(ft_strlen(&buffer[i]) + 1);
 	if (!rest)
 		return (NULL);
+
 	while(buffer[i + 1] != '\0')
 		rest[j++] = buffer[++i];
+	
 	rest[j] = '\0';
 	return (rest);
 }
 
-// char	*contain_line(char *str)
-// {
-// 	int		i;
-// 	int		j;
-// 	char *rest;
+char	*contain_line(char *str)
+{
+	int		i;
+	int		j;
+	char *rest;
 
-// 	j = 0;
-// 	i = 0;
-// 	while (str[i] && str[i] != '\n')
-// 		i++;
-// 	rest = malloc(i + 1);
-// 	if (!rest || !rest[0])
-// 		return (NULL);
-// 	if (buffer[i] == '\n')
-// 	{
-// 		i++;
-// 		while(buffer[i] != '\0')
-// 			rest[j++] = buffer[i++];
-// 	}
-// 	return (rest);
-// }
+	j = 0;
+	i = 0;
+	while (str[i] && str[i] != '\n')
+		i++;
+	rest = malloc(i - j + 1);
+	if (!rest)
+		return (NULL);
+	while(str[j] != '\0' && str[j] != '\n')
+	{
+		rest[j] = str[j];
+		j++;
+	}
+	if(str[j] == '\n')
+	{
+		rest[j] = '\n';
+		j++;
+	}
+	rest[j] = '\0';
+	return (rest);
+}
 
 char	*get_next_line(int fd)
 {
 	char		buffer[BUFFER_SIZE + 1];
 	ssize_t		bytes_read;
-	char		*str;
+	static char	*str;
 	char		*line;
-	static char		*rest;
+	char		*rest;
 	
-	str = "";
+	if (!str)
+		str = "";
 	bytes_read = read(fd, buffer, BUFFER_SIZE);
 	while (bytes_read > 0)
 	{
 		buffer[bytes_read] = '\0';
+		line = contain_line(buffer);
 		rest = contain_rest(buffer);
+		str = ft_strjoin(str, line);
 		if (rest)
 		{
-			str = ft_strjoin(str, buffer);
-			return str;
-		}	
+			line = str;
+			str = rest;
+			return (line);
+		}
 		bytes_read = read(fd, buffer, BUFFER_SIZE);
 	}
-	return (rest);
+	return line;
 }
 int main()
 {
-	// int	fd;
+	int	fd;
 
-	// fd = open("hello.txt", O_RDONLY);
+	fd = open("hello.txt", O_RDONLY);
 	// printf("%s" ,get_next_line(fd));
 	// printf("%s" ,get_next_line(fd));
 	// printf("%s" ,get_next_line(fd));
 	// printf("%s" ,get_next_line(fd));
 	// printf("%s" ,get_next_line(fd));
 	// printf("%s" ,get_next_line(fd));
-	char *str = "hello nda\nd";
-	char *rest = contain_rest(str);
-	printf("%s", rest);
-	// get_next_line(fd);
+	// char *str = "hello ndad\0a";
+	// char *rest = contain_rest(str);
+	// printf("%s", rest);
+	get_next_line(fd);
 	// get_next_line(fd);
 	// get_next_line(fd);
 }
