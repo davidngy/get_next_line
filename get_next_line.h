@@ -6,7 +6,7 @@
 /*   By: davinguy <davinguy@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/09 10:38:25 by davinguy          #+#    #+#             */
-/*   Updated: 2026/11/09 12:06:50 by davinguy         ###   ########.fr       */
+/*   Updated: 2026/11/10 16:19:37 by davinguy         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,6 @@ size_t	ft_strlen(const char *s);
 char	*ft_strjoin(char const *s1, char const *s2);
 char	*contain_rest(char *buffer);
 char	*contain_line(char *str);
-int	contains_newline(char *str);
+int		contains_newline(char *str);
 
 #endif

@@ -6,7 +6,7 @@
 /*   By: davinguy <davinguy@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/09 10:56:08 by davinguy          #+#    #+#             */
-/*   Updated: 2026/11/09 12:06:20 by davinguy         ###   ########.fr       */
+/*   Updated: 2026/11/10 15:42:47 by davinguy         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,8 @@ char	*ft_strjoin(char const *s1, char const *s2)
 
 	i = 0;
 	j = 0;
+	if (s1 == NULL)
+		s1 = "";
 	len = ft_strlen(s1) + ft_strlen(s2);
 	str = malloc(len + 1);
 	if (str == NULL)
@@ -41,11 +43,7 @@ char	*ft_strjoin(char const *s1, char const *s2)
 		i++;
 	}
 	while (s2[j] != '\0')
-	{
-		str[i] = s2[j];
-		i++;
-		j++;
-	}
+		str[i++] = s2[j++];
 	str[i] = '\0';
 	return (str);
 }
@@ -54,13 +52,13 @@ char	*contain_rest(char *buffer)
 {
 	int		i;
 	int		j;
-	char *rest;
+	char	*rest;
 
 	j = 0;
 	i = 0;
 	while (buffer[i] && buffer[i] != '\n')
 		i++;
-	if (buffer[i] != '\n' || buffer[i + 1] == '\0')
+	if (buffer[i] != '\n')
 		return (NULL);
 	rest = malloc(ft_strlen(&buffer[i + 1]) + 1);
 	if (!rest)
