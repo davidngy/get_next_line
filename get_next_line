@@ -1,0 +1,98 @@
+*This project has been created as part of the 42 curriculum by davinguy.*
+
+# get_next_line
+
+## Description
+
+`get_next_line` is a function that reads from a file descriptor and returns one line at a time. A line ends with `\n`, or at the end of the input if there is no final `\n`. The function takes an `fd` (file descriptor) parameter to decide which file or input source to read from.
+
+In this project, I learned new concepts such as I/O (input/output), especially how data is transferred between a program and a file using `read()`. Static variables were also new to me. They allow me to keep data between function calls instead of recreating it each time.
+
+## Instructions
+
+### How to use `get_next_line`
+
+Include `get_next_line.h` in your C program. Create a `test.txt` file with some text and open it using `open()` with the `O_RDONLY` flag.
+
+Pass the returned file descriptor to `get_next_line()`. Each call returns the next line from the file, including the `\n` if there is one. When there is nothing left to read, or if a read error occurs, the function returns `NULL`.
+
+For example, create a separate `main.c` for testing:
+
+```c
+#include "get_next_line.h"
+#include <fcntl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+
+int main(void)
+{
+    int     fd;
+    char    *line;
+
+    fd = open("test.txt", O_RDONLY);
+    if (fd < 0)
+        return (1);
+    line = get_next_line(fd);
+    while (line != NULL)
+    {
+        printf("%s", line);
+        free(line);
+        line = get_next_line(fd);
+    }
+    close(fd);
+    return (0);
+}
+```
+
+Compile and run it with:
+
+```sh
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 get_next_line.c get_next_line_utils.c main.c -o test
+./test
+```
+
+`BUFFER_SIZE` controls how many bytes `read()` can read at once. You can change the value to test different buffer sizes. The subject also requires compilation without the `-D BUFFER_SIZE` flag, so the code needs to provide a default value.
+
+## Algorithm and Data Structure
+
+My initial idea was to use a static string to store the data that was read but not yet returned. I tried different cases on paper and followed the same logic: **read, return a line, and save the rest**.
+
+### Scenario 1: `BUFFER_SIZE` is smaller than the line
+
+I read up to `n` bytes from the file. If I haven't reached a `\n` yet, I join the new buffer with the static string and continue reading.
+
+When I find a `\n`, I return everything up to and including that `\n`. Anything after it stays in the static string and becomes the starting point for the next call.
+
+If there is nothing more to read, I return any remaining characters as the last line. After that, further calls return `NULL`.
+
+### Scenario 2: `BUFFER_SIZE` is as big as or bigger than the file
+
+In this case, the first `read()` call can read the whole file. I return everything up to and including the first `\n` and save the rest in the static string.
+
+Every time the function is called again, I first check whether the static string already contains a `\n`. If it does, I extract the next line from there instead of reading the file again. This way, I avoid unnecessary reads.
+
+### Why I chose this approach
+
+It felt intuitive to me. I tested the logic on paper by simulating what happens after each read: what gets returned, what gets saved, and what happens on the next function call.
+
+I chose a static string because I needed to remember the remaining data between calls, even after the function had returned.
+
+## Testing
+
+I tested different input cases, including a single line, a line without a final `\n`, and whether the function returned `NULL` when there was nothing left to read. I also changed `BUFFER_SIZE` to see how the function behaved when reading the same file in different-sized chunks.
+
+## Resources
+
+- [Basic Input and Output in C — GeeksforGeeks](https://www.geeksforgeeks.org/c/basic-input-and-output-in-c/)
+- [I/O Functions in C Programming — Medium](https://medium.com/@danielmbedobe/i-o-functions-in-c-programming-28efc765e1e7)
+- [`read(2)` — Linux manual page](https://man7.org/linux/man-pages/man2/read.2.html)
+- [`open(2)` — Linux manual page](https://man7.org/linux/man-pages/man2/open.2.html)
+
+### AI Usage
+
+I used ChatGPT mainly to help me find blind spots in my tests. I was already testing the function myself, but I realized that testing a few buffer sizes, like 5, 10, 100, and 1000, doesn't guarantee that everything works. A different value, like 48, could still reveal a bug. I can't realistically test every possible combination of buffer size and input by hand, so I used ChatGPT to suggest cases I might have missed.
+
+I treated it like a senior developer giving me tickets rather than solutions. For example, it could point out that a particular buffer size causes a problem or remind me to check for memory leaks. I wanted to know **what** wasn't working, but not **why** or how to fix it. Finding the cause and debugging the code was my job.
+
+I also used ChatGPT like documentation when learning about new concepts, function contracts, and good coding conventions. I used it to support my understanding, not to write the implementation for me.
