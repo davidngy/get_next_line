@@ -6,52 +6,46 @@
 /*   By: davinguy <davinguy@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 13:19:01 by davinguy          #+#    #+#             */
-/*   Updated: 2026/11/10 16:19:33 by davinguy         ###   ########.fr       */
+/*   Updated: 2026/11/15 22:55:15 by davinguy         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-static void	*free_and_null(char *rest, char *line, char *buffer, char **str)
+static void	*free_and_null(char *rest, char *line, char *buffer)
 {
 	free(buffer);
 	free(rest);
 	free(line);
-	free(*str);
-	*str = NULL;
 	return (NULL);
 }
 
-static char	*line_or_null(char **str, char *rest)
+static char	*line_or_null(char *str, char *rest)
 {
 	char	*temp;
 	char	*line;
 
-	line = contain_line(*str);
-	if (rest)
-		temp = rest;
-	else
-		temp = contain_rest(*str);
-	if (!line || (!temp && contains_newline(*str)))
-		return (free_and_null(temp, line, NULL, str));
-	free(*str);
-	*str = temp;
+	line = contain_line(str);
+	temp = contain_rest(str);
+	if (!line || (!temp && contains_newline(str)))
+		return (free_and_null(temp, line, NULL));
+	ft_strlcpy(str, temp, BUFFER_SIZE);
 	return (line);
 }
 
-static char	*reading_file(ssize_t bytes_read, char *buffer, char **str, int fd)
+static char	*reading_file(ssize_t bytes_read, char *buffer, char *rest, int fd)
 {
 	char	*line;
-	char	*rest;
+	char	str[BUFFER_SIZE + 1];
 	char	*temp;
 
+	ft_strlcpy(str, rest, BUFFER_SIZE);
 	while (bytes_read > 0)
 	{
 		buffer[bytes_read] = '\0';
-		rest = contain_rest(buffer);
 		line = contain_line(buffer);
-		if (!line || (!rest && contains_newline(buffer)))
-			return (free_and_null(rest, line, NULL, str));
+		if (!line)
+			return (free_and_null(NULL, line, NULL));
 		temp = ft_strjoin(*str, line);
 		if (!temp)
 			return (free_and_null(rest, line, NULL, str));
@@ -68,7 +62,7 @@ static char	*reading_file(ssize_t bytes_read, char *buffer, char **str, int fd)
 	return (NULL);
 }
 
-static char	*extract_line(char **str, int fd)
+static char	*extract_line(char *rest, int size, int fd)
 {
 	char		*buffer;
 	ssize_t		bytes_read;
@@ -76,15 +70,15 @@ static char	*extract_line(char **str, int fd)
 
 	buffer = malloc(BUFFER_SIZE + 1);
 	if (!buffer)
-		return (free_and_null(NULL, NULL, NULL, str));
-	if (*str && contains_newline(*str))
+		return (NULL);
+	if (*rest && contains_newline(rest))
 	{
 		free(buffer);
-		return (line_or_null(str, NULL));
+		return (line_or_null(rest, NULL));
 	}
 	bytes_read = read(fd, buffer, BUFFER_SIZE);
 	if (bytes_read == -1)
-		return (free_and_null(NULL, NULL, buffer, str));
+		return (free_and_null(NULL, NULL, buffer));
 	line = reading_file(bytes_read, buffer, str, fd);
 	free(buffer);
 	if (line)
@@ -98,13 +92,11 @@ static char	*extract_line(char **str, int fd)
 
 char	*get_next_line(int fd)
 {
-	static char	*str;
+	static char	rest[BUFFER_SIZE];
 
-	if (!str)
-		str = NULL;
 	if (fd < 0 || BUFFER_SIZE <= 0 || read(fd, 0, 0) < 0)
-		return (free_and_null(NULL, NULL, NULL, &str));
-	return (extract_line(&str, fd));
+		return (NULL);
+	return (extract_line(rest, fd));
 }
 // int main()
 // {
