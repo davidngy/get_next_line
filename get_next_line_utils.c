@@ -6,65 +6,57 @@
 /*   By: davinguy <davinguy@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/09 10:56:08 by davinguy          #+#    #+#             */
-/*   Updated: 2026/11/10 15:42:47 by davinguy         ###   ########.fr       */
+/*   Updated: 2026/11/16 12:06:20 by davinguy         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-size_t	ft_strlen(const char *s)
+void	ft_strcat(char *dst, const char *src)
 {
-	size_t	count;
+	size_t	i;
+	size_t	src_i;
 
+	src_i = 0;
+	i = 0;
+	while (dst && dst[i] != '\0')
+		i++;
+	while (src && src[src_i] != '\0')
+		dst[i++] = src[src_i++];
+	if (src)
+		dst[i] = '\0';
+}
+
+size_t	ft_strcpy(char *dst, const char *src)
+{
+	size_t	i;
+	int		count;
+
+	i = 0;
 	count = 0;
-	while (s[count] != '\0')
-		count++;
+	while (src && src[i] != '\0')
+	{
+		dst[i] = src[i];
+		i++;
+	}
+	if (src)
+		dst[i] = '\0';
 	return (count);
 }
 
-char	*ft_strjoin(char const *s1, char const *s2)
-{
-	int		len;
-	char	*str;
-	int		i;
-	int		j;
-
-	i = 0;
-	j = 0;
-	if (s1 == NULL)
-		s1 = "";
-	len = ft_strlen(s1) + ft_strlen(s2);
-	str = malloc(len + 1);
-	if (str == NULL)
-		return (NULL);
-	while (s1[i] != '\0')
-	{
-		str[i] = s1[i];
-		i++;
-	}
-	while (s2[j] != '\0')
-		str[i++] = s2[j++];
-	str[i] = '\0';
-	return (str);
-}
-
-char	*contain_rest(char *buffer)
+char	*contain_rest(char *rest, char *str)
 {
 	int		i;
 	int		j;
-	char	*rest;
 
 	j = 0;
 	i = 0;
-	while (buffer[i] && buffer[i] != '\n')
+	while (str[i] && str[i] != '\n')
 		i++;
-	if (buffer[i] != '\n')
+	if (str[i] != '\n')
 		return (NULL);
-	rest = malloc(ft_strlen(&buffer[i + 1]) + 1);
-	if (!rest)
-		return (NULL);
-	while (buffer[i + 1] != '\0')
-		rest[j++] = buffer[++i];
+	while (str[i + 1] != '\0')
+		rest[j++] = str[++i];
 	rest[j] = '\0';
 	return (rest);
 }
