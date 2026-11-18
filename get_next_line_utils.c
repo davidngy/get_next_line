@@ -6,7 +6,7 @@
 /*   By: davinguy <davinguy@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/09 10:56:08 by davinguy          #+#    #+#             */
-/*   Updated: 2026/11/15 23:56:50 by davinguy         ###   ########.fr       */
+/*   Updated: 2026/11/18 22:36:53 by davinguy         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,20 +67,16 @@ char	*ft_strjoin(char const *s1, char const *s2)
 	return (str);
 }
 
-char	*contain_rest(char *buffer)
+char	*contain_rest(char *rest, char *buffer)
 {
 	int		i;
 	int		j;
-	char	*rest;
 
 	j = 0;
 	i = 0;
 	while (buffer[i] && buffer[i] != '\n')
 		i++;
 	if (buffer[i] != '\n')
-		return (NULL);
-	rest = malloc(ft_strlen(&buffer[i + 1]) + 1);
-	if (!rest)
 		return (NULL);
 	while (buffer[i + 1] != '\0')
 		rest[j++] = buffer[++i];
@@ -113,18 +109,4 @@ char	*contain_line(char *str)
 	}
 	rest[j] = '\0';
 	return (rest);
-}
-
-int	contains_newline(char *str)
-{
-	int	i;
-
-	i = 0;
-	while (str && str[i])
-	{
-		if (str[i] == '\n')
-			return (1);
-		i++;
-	}
-	return (0);
 }

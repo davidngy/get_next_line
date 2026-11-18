@@ -6,107 +6,122 @@
 /*   By: davinguy <davinguy@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/30 13:19:01 by davinguy          #+#    #+#             */
-/*   Updated: 2026/11/15 22:55:15 by davinguy         ###   ########.fr       */
+/*   Updated: 2026/11/18 22:37:05 by davinguy         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-static void	*free_and_null(char *rest, char *line, char *buffer)
+static int	contains_newline(char *str)
 {
-	free(buffer);
-	free(rest);
-	free(line);
-	return (NULL);
+	int	i;
+
+	i = 0;
+	while (str && str[i])
+	{
+		if (str[i] == '\n')
+			return (1);
+		i++;
+	}
+	return (0);
 }
 
-static char	*line_or_null(char *str, char *rest)
+static char	*reading_file(int fd, char *str, char *buffer)
 {
-	char	*temp;
-	char	*line;
-
-	line = contain_line(str);
-	temp = contain_rest(str);
-	if (!line || (!temp && contains_newline(str)))
-		return (free_and_null(temp, line, NULL));
-	ft_strlcpy(str, temp, BUFFER_SIZE);
-	return (line);
-}
-
-static char	*reading_file(ssize_t bytes_read, char *buffer, char *rest, int fd)
-{
-	char	*line;
-	char	str[BUFFER_SIZE + 1];
+	ssize_t	bytes_read;
 	char	*temp;
 
-	ft_strlcpy(str, rest, BUFFER_SIZE);
+	bytes_read = read(fd, buffer, BUFFER_SIZE);
 	while (bytes_read > 0)
 	{
 		buffer[bytes_read] = '\0';
-		line = contain_line(buffer);
-		if (!line)
-			return (free_and_null(NULL, line, NULL));
-		temp = ft_strjoin(*str, line);
+		temp = ft_strjoin(str, buffer);
+		free(str);
 		if (!temp)
-			return (free_and_null(rest, line, NULL, str));
-		free(*str);
-		*str = temp;
-		free(line);
-		if (contains_newline(*str))
-			return (line_or_null(str, rest));
-		free(rest);
+			return (NULL);
+		str = temp;
+		if (contains_newline(str))
+			return (str);
 		bytes_read = read(fd, buffer, BUFFER_SIZE);
-		if (bytes_read == -1)
-			return (free_and_null(NULL, NULL, NULL, str));
 	}
-	return (NULL);
+	if (bytes_read < 0)
+	{
+		free(str);
+		return (NULL);
+	}
+	return (str);
 }
 
-static char	*extract_line(char *rest, int size, int fd)
+static char	*extract_line(char *str, char *rest)
 {
-	char		*buffer;
-	ssize_t		bytes_read;
-	char		*line;
+	char	*line;
 
-	buffer = malloc(BUFFER_SIZE + 1);
-	if (!buffer)
-		return (NULL);
-	if (*rest && contains_newline(rest))
+	if (!str)
 	{
-		free(buffer);
-		return (line_or_null(rest, NULL));
+		rest[0] = '\0';
+		return (NULL);
 	}
-	bytes_read = read(fd, buffer, BUFFER_SIZE);
-	if (bytes_read == -1)
-		return (free_and_null(NULL, NULL, buffer));
-	line = reading_file(bytes_read, buffer, str, fd);
-	free(buffer);
+	if (!str[0])
+	{
+		free(str);
+		rest[0] = '\0';
+		return (NULL);
+	}
+	if (!contains_newline(str))
+	{
+		rest[0] = '\0';
+		return (str);
+	}
+	line = contain_line(str);
 	if (line)
-		return (line);
-	if (*str && *str[0] == '\0')
-		return (free_and_null(NULL, NULL, NULL, str));
-	line = *str;
-	*str = NULL;
+		contain_rest(rest, str);
+	else
+		rest[0] = '\0';
+	free(str);
 	return (line);
 }
 
 char	*get_next_line(int fd)
 {
 	static char	rest[BUFFER_SIZE];
+	char		*str;
+	char		*buffer;
 
 	if (fd < 0 || BUFFER_SIZE <= 0 || read(fd, 0, 0) < 0)
 		return (NULL);
-	return (extract_line(rest, fd));
+	str = ft_strjoin("", rest);
+	if (!str)
+		return (NULL);
+	if (!contains_newline(str))
+	{
+		buffer = malloc(BUFFER_SIZE + 1);
+		if (!buffer)
+		{
+			free(str);
+			return (NULL);
+		}
+		str = reading_file(fd, str, buffer);
+		free(buffer);
+	}
+	return (extract_line(str, rest));
 }
+
+// #include <fcntl.h>
+// #include <stdio.h>
+//
 // int main()
 // {
 // 	int	fd;
-
+//
 // 	fd = open("hello.txt", O_RDONLY);
 // 	printf("%s" ,get_next_line(fd));
 // 	printf("%s" ,get_next_line(fd));
 // 	printf("%s" ,get_next_line(fd));
+// 	printf("%s" ,get_next_line(fd));		printf("%s" ,get_next_line(fd));
 // 	printf("%s" ,get_next_line(fd));
+// 	printf("%s" ,get_next_line(fd));
+// 	printf("%s" ,get_next_line(fd));
+//
 // 	// printf("%s" ,get_next_line(fd));
 // 	// printf("%s" ,get_next_line(fd));
 // 	// char *str = "hello ndad\0a";
